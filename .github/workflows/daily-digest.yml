@@ -22,6 +22,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Restore database cache
+        uses: actions/cache/restore@v4
+        with:
+          path: pvnews.db
+          key: pvnews-db-${{ github.run_id }}
+          restore-keys: pvnews-db-
+
       - name: Run PVnews pipeline
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -30,3 +37,10 @@ jobs:
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
           INITIAL_API_CREDIT_USD: ${{ secrets.INITIAL_API_CREDIT_USD }}
         run: python main.py --force
+
+      - name: Save database cache
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: pvnews.db
+          key: pvnews-db-${{ github.run_id }}
