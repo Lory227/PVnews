@@ -1,0 +1,7 @@
+feedparser
+trafilatura
+anthropic
+jinja2
+premailer
+python-dotenv
+pytz
