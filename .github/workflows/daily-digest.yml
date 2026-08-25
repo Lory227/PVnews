@@ -2,9 +2,9 @@ name: PVnews Daily Digest
 
 on:
   schedule:
-    # 6:00 UTC = 8:00 AM Amsterdam (CET+2 in summer, CET+1 in winter)
-    # Using 6:00 UTC covers CEST (summer). Adjust to 7:00 UTC for CET (winter).
-    - cron: "0 6 * * *"
+    # 5:40 UTC → ~8:00 AM Amsterdam after GitHub Actions queue delay (~15-20 min)
+    # Covers CEST (summer). Adjust to "40 6 * * *" for CET (winter).
+    - cron: "40 5 * * *"
   workflow_dispatch: # Allow manual trigger from GitHub UI
 
 jobs:

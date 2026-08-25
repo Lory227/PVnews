@@ -170,14 +170,15 @@ Hard content rules:
 {categories}
 - Use "Modelling, Software & Tools" for articles about simulation software, PV design tools, monitoring platforms, digital twins, AI/ML applications in PV, yield forecasting, or any software/tool used in the solar industry.
 - Rate importance from 1 to 5, where 5 means industry-changing and 1 means minor.
-- Use 3-4 sentences for highly important likely must-read stories and 2-3 sentences for the rest.
+- Use 3-4 complete sentences for highly important likely must-read stories and 2-3 complete sentences for the rest.
+- Every summary must end with a proper full sentence. Never truncate with "..." or trail off mid-sentence.
 
 Return only valid JSON in this exact shape:
 {{
   "articles": [
     {{
       "title": "Clear editorial headline",
-      "summary": "Brief summary and industry impact.",
+      "summary": "A complete 2-4 sentence summary with industry context. Each sentence ends properly.",
       "category": "One category from the provided list",
       "importance": 1,
       "sources": [
@@ -193,8 +194,13 @@ Articles:
 
 
 def _estimate_output_tokens(num_articles: int) -> int:
-    """Estimate output tokens needed: ~150 tokens per article summary in JSON."""
-    return num_articles * 150 + 100  # 100 for JSON wrapper
+    """Estimate output tokens needed: ~280 tokens per article summary in JSON.
+
+    Each article generates: title (~15), summary 2-4 sentences (~120),
+    category/importance (~10), sources (~40), JSON structure (~30),
+    plus ~100 for the outer JSON wrapper.
+    """
+    return num_articles * 280 + 100
 
 
 def _trim_articles_to_token_budget(articles: list[RawArticle]) -> list[RawArticle]:
