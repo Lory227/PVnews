@@ -285,7 +285,6 @@ def _call_claude(prompt: str, max_tokens: int = config.MAX_OUTPUT_TOKENS) -> str
             message = client.messages.create(
                 model=os.getenv("ANTHROPIC_MODEL", config.ANTHROPIC_MODEL),
                 max_tokens=max_tokens,
-                temperature=0,
                 system=(
                     "You are an expert photovoltaic industry editor. "
                     "Return concise, factual, non-promotional JSON only."
