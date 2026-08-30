@@ -2,9 +2,13 @@ name: PVnews Daily Digest
 
 on:
   schedule:
-    # 5:40 UTC → ~8:00 AM Amsterdam after GitHub Actions queue delay (~15-20 min)
-    # Covers CEST (summer). Adjust to "40 6 * * *" for CET (winter).
+    # Fallback: GitHub Actions schedule (can be delayed hours on low-activity repos).
+    # 5:40 UTC → ~8:00 AM Amsterdam (CEST). Adjust to "40 6 * * *" for CET (winter).
     - cron: "40 5 * * *"
+  repository_dispatch:
+    # Primary trigger: external cron service (cron-job.org) calls the GitHub API
+    # at 5:50 UTC daily for reliable on-time delivery.
+    types: [send-digest]
   workflow_dispatch: # Allow manual trigger from GitHub UI
 
 jobs:
@@ -36,7 +40,14 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
           INITIAL_API_CREDIT_USD: ${{ secrets.INITIAL_API_CREDIT_USD }}
-        run: python main.py --force
+        # --force only on manual dispatch; schedule/repository_dispatch skip if
+        # a digest was already sent today (prevents duplicate emails).
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python main.py --force
+          else
+            python main.py
+          fi
 
       - name: Save database cache
         uses: actions/cache/save@v4

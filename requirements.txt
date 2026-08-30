@@ -2,6 +2,7 @@ feedparser
 trafilatura
 anthropic
 jinja2
+json-repair
 premailer
 python-dotenv
 pytz

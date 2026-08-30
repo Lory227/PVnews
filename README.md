@@ -28,9 +28,32 @@ PVnews scrapes 6 RSS feeds, uses Claude AI to summarize, categorize, rank, and d
    | `RECIPIENT_EMAIL` | Where to receive the digest |
    | `INITIAL_API_CREDIT_USD` | Your starting API credit balance (e.g. `5.00`) |
 
-3. Go to **Actions**, enable workflows, and you're done. The digest runs daily at 8 AM Amsterdam time.
+3. Go to **Actions**, enable workflows, and you're done.
 
    To test immediately: click **Run workflow** on the PVnews Daily Digest workflow.
+
+### Reliable scheduling with cron-job.org (recommended)
+
+GitHub Actions scheduled workflows can be delayed by hours on low-activity repos. For reliable 8 AM delivery, use a free external cron service to trigger the workflow:
+
+1. Create a **GitHub Personal Access Token** (PAT):
+   - Go to [github.com/settings/tokens](https://github.com/settings/tokens?type=beta) → **Fine-grained tokens** → **Generate new token**
+   - Repository access: select **Only select repositories** → pick your PVnews fork
+   - Permissions: **Contents** → Read and write, **Metadata** → Read (auto-granted)
+   - Copy the token (starts with `github_pat_...`)
+
+2. Create a free account at [cron-job.org](https://cron-job.org)
+
+3. Create a new cron job:
+   - **URL**: `https://api.github.com/repos/YOUR_USERNAME/PVnews/dispatches`
+   - **Schedule**: `50 5 * * *` (5:50 UTC = ~8 AM Amsterdam in CEST; use `50 6 * * *` for CET/winter)
+   - **Request method**: POST
+   - **Headers**:
+     - `Authorization`: `Bearer YOUR_GITHUB_PAT`
+     - `Accept`: `application/vnd.github+v3+json`
+   - **Request body**: `{"event_type": "send-digest"}`
+
+The GitHub Actions schedule trigger stays as a backup in case the external cron fails.
 
 ## Run Locally
 

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any, Iterable
 
 import anthropic
+from json_repair import repair_json
 
 import config
 from scraper import RawArticle
@@ -228,17 +229,37 @@ def _extract_json(text: str) -> Any:
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
 
+    # 1. Try strict parse first
     try:
         return json.loads(text)
     except json.JSONDecodeError:
-        start_candidates = [pos for pos in (text.find("{"), text.find("[")) if pos != -1]
-        if not start_candidates:
-            raise
+        pass
+
+    # 2. Try extracting the JSON substring and parsing strictly
+    start_candidates = [pos for pos in (text.find("{"), text.find("[")) if pos != -1]
+    if start_candidates:
         start = min(start_candidates)
         end = max(text.rfind("}"), text.rfind("]"))
-        if end <= start:
-            raise
-        return json.loads(text[start : end + 1])
+        if end > start:
+            try:
+                return json.loads(text[start : end + 1])
+            except json.JSONDecodeError:
+                pass
+
+    # 3. Use json_repair to fix common LLM JSON errors (missing commas, etc.)
+    logger.warning("Strict JSON parse failed; attempting repair on Claude response")
+    try:
+        repaired = repair_json(text, return_objects=True)
+        if isinstance(repaired, (dict, list)):
+            logger.info("json_repair successfully fixed malformed Claude response")
+            return repaired
+    except Exception as repair_exc:
+        logger.error("json_repair also failed: %s", repair_exc)
+
+    # 4. Log a snippet of the raw response for debugging, then raise
+    snippet = text[:500] + ("..." if len(text) > 500 else "")
+    logger.error("Unparseable Claude response (first 500 chars): %s", snippet)
+    raise json.JSONDecodeError("Could not parse Claude response as JSON", text, 0)
 
 
 def _message_to_text(message: Any) -> str:
