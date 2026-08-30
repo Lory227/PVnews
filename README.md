@@ -36,11 +36,12 @@ PVnews scrapes 6 RSS feeds, uses Claude AI to summarize, categorize, rank, and d
 
 GitHub Actions scheduled workflows can be delayed by hours on low-activity repos. For reliable 8 AM delivery, use a free external cron service to trigger the workflow:
 
-1. Create a **GitHub Personal Access Token** (PAT):
-   - Go to [github.com/settings/tokens](https://github.com/settings/tokens?type=beta) → **Fine-grained tokens** → **Generate new token**
-   - Repository access: select **Only select repositories** → pick your PVnews fork
-   - Permissions: **Contents** → Read and write, **Metadata** → Read (auto-granted)
-   - Copy the token (starts with `github_pat_...`)
+1. Create a **GitHub Personal Access Token** (classic):
+   - Go to [github.com/settings/tokens/new](https://github.com/settings/tokens/new)
+   - **Note**: `PVnews cron trigger`
+   - **Expiration**: No expiration (or your preference)
+   - **Scopes**: check **`repo`**
+   - Click **Generate token** and copy it (starts with `ghp_...`)
 
 2. Create a free account at [cron-job.org](https://cron-job.org)
 
@@ -49,7 +50,7 @@ GitHub Actions scheduled workflows can be delayed by hours on low-activity repos
    - **Schedule**: `50 5 * * *` (5:50 UTC = ~8 AM Amsterdam in CEST; use `50 6 * * *` for CET/winter)
    - **Request method**: POST
    - **Headers**:
-     - `Authorization`: `Bearer YOUR_GITHUB_PAT`
+     - `Authorization`: `Bearer ghp_YOUR_TOKEN`
      - `Accept`: `application/vnd.github+v3+json`
    - **Request body**: `{"event_type": "send-digest"}`
 
